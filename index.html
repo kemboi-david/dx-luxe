@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Inventory & Sales Management</title>
+</head>
+<body>
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <h2>DX LUXE</h2>
+            <button class="close-menu" id="closeMenu">&times;</button>
+
+            <nav>
+                <ul>
+                    <li><a href="#" id="dashboardLink">Dashboard</a></li>
+                    <li><a href="#">Products</a></li>
+                    <li><a href="#">Inventory</a></li>
+                    <li><a href="#" id="salesLink">Sales</a></li>
+                    <li><a href="#">Reports</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <button class="menu-toggle" id="menuToggle">☰</button>
+
+            <header>
+                <h1>Dashboard</h1>
+                <p>Welcome to your business overview</p>
+            </header>
+
+            <!-- DASHBOARD SECTION -->
+            <section class="dashboard-section" id="dashboardSection">
+
+                <!-- SUMMARY CARDS -->
+                <div class="dashboard-overview">
+
+                    <div class="summary-card">
+                        <h3>Total Products</h3>
+                        <p id="totalProducts">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Total Sales</h3>
+                        <p id="totalSales">0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Total Revenue</h3>
+                        <p id="totalRevenue">KSh 0</p>
+                    </div>
+
+                    <div class="summary-card">
+                        <h3>Net Profits</h3>
+                        <p id="netProfit">KSh 0</p>
+                    </div>
+
+                </div>
+
+                <!-- SALES ANALYTICS -->
+                <section class="analytics-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Sales Analytics</h2>
+                            <p>Monitor your business sales performance</p>
+                        </div>
+
+                        <select id="salesPeriod">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 3 Months</option>
+                        </select>
+                    </div>
+
+                    <div class="sales-chart">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+
+                </section>
+
+                <!-- RECENT TRANSACTIONS -->
+                <section class="trasactions-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Recent Transactions</h2>
+                            <p>Keep track of your latest sales</p>
+                        </div>
+
+                        <button class="view-all-btn" id="viewAllSales">View All</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sales ID</th>
+                                    <th>Products</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="idTransactions"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- LOW STOCK ALERTS -->
+                <section class="low-stock-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Low Stock Alerts</h2>
+                            <p>Monitor products that need restocking</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Available Stock</th>
+                                    <th>Reorder Level</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="idLowStock"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- BEST-SELLING PRODUCTS -->
+                <section class="best-selling-section">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Best-Selling Products</h2>
+                            <p>Discover your most popular products</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Products</th>
+                                    <th>Units Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="idBestSellingProducts"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+            </section>
+
+            <!-- PRODUCTS SECTION -->
+            <section class="products-section" id="productsSection">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Product Management</h2>
+                        <p>Manage your DX LUXE products</p>
+                    </div>
+
+                    <button id="showProductForm">
+                        + Add New Product
+                    </button>
+                </div>
+
+                <!-- PRODUCT REGISTRATION FORM -->
+                <div class="product-form-container" id="productFormContainer">
+
+                    <h3>Add New Product</h3>
+
+                    <form id="productForm">
+
+                        <div class="form-group">
+                            <label for="productName">Product Name</label>
+                            <input type="text" id="productName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productCategory">Category</label>
+                            <input type="text" id="productCategory" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="buyingPrice">Buying Price (KSh)</label>
+                            <input type="number" id="buyingPrice" min="0" step="0.01" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sellingPrice">Selling Price (KSh)</label>
+                            <input type="number" id="sellingPrice" min="0" step="0.01" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productQuantity">Quantity</label>
+                            <input type="number" id="productQuantity" min="0" step="1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reorderLevel">Reorder Level</label>
+                            <input type="number" id="reorderLevel" min="0" step="1" required>
+                        </div>
+
+                        <button type="submit" id="addProductBtn">
+                            Save Product
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- PRODUCTS TABLE -->
+                <div class="products-table-section">
+
+                    <h3>All Products</h3>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Buying Price</th>
+                                    <th>Selling Price</th>
+                                    <th>Quantity</th>
+                                    <th>Reorder Level</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SALES MANAGEMENT SECTION -->
+            <section class="sales-section" id="salesSection">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Sales Management</h2>
+                        <p>View and manage all your sales transactions</p>
+                    </div>
+                </div>
+
+                <!-- ALL SALES TABLE -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sales ID</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="allSalesTable"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LIBRARIES -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
