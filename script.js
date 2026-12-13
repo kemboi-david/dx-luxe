@@ -236,7 +236,11 @@ productsTableBody.addEventListener('click', function (event) {
     if (event.target.classList.contains('delete-product-btn')) {
 
         const productId = Number(event.target.dataset.id);
+        const confirmDelete = confirm('Are you sure you want to delete this product?');
 
+        if (!confirmDelete) {
+            return;
+        }
         products = products.filter(function (product) {
             return product.id !== productId;
         });
