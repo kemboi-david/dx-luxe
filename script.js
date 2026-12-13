@@ -143,6 +143,7 @@ if (sales === null) {
 
 productForm.addEventListener('submit', function (event) {
     event.preventDefault();
+
     const name = productName.value.trim();
     const category = productCategory.value.trim();
 
@@ -163,25 +164,47 @@ productForm.addEventListener('submit', function (event) {
         alert('Please enter valid product information.');
         return;
     }
-    const newProduct = {
-        id: Date.now(),
-        name: name,
-        category: category,
-        buyingPrice: buying,
-        sellingPrice: selling,
-        quantity: quantity,
-        reorderLevel: reorder
-    };
 
-    products.push(newProduct);
+    if (editingProductId !== null) {
+
+        const selectedProduct = products.find(function (product) {
+            return product.id === editingProductId;
+        });
+
+        Object.assign(selectedProduct, {
+            name: name,
+            category: category,
+            buyingPrice: buying,
+            sellingPrice: selling,
+            quantity: quantity,
+            reorderLevel: reorder
+        });
+
+        editingProductId = null;
+
+    } else {
+
+        const newProduct = {
+            id: Date.now(),
+            name: name,
+            category: category,
+            buyingPrice: buying,
+            sellingPrice: selling,
+            quantity: quantity,
+            reorderLevel: reorder
+        };
+
+        products.push(newProduct);
+    }
 
     localStorage.setItem('products', JSON.stringify(products));
 
     displayProducts();
+    displayLowStockProducts();
+    updateDashboard();
 
-    console.log(products);
+    productForm.reset();
 });
-
 function displayProducts() {
     productsTableBody.innerHTML = '';
 
@@ -234,13 +257,13 @@ productsTableBody.addEventListener('click', function (event) {
         });
 
         productName.value = selectedProduct.name;
-productCategory.value = selectedProduct.category || '';
+        productCategory.value = selectedProduct.category || '';
 
-buyingPrice.value = selectedProduct.buyingPrice;
-sellingPrice.value = selectedProduct.sellingPrice;
+        buyingPrice.value = selectedProduct.buyingPrice;
+        sellingPrice.value = selectedProduct.sellingPrice;
 
-productQuantity.value = selectedProduct.quantity;
-reorderLevel.value = selectedProduct.reorderLevel;
+        productQuantity.value = selectedProduct.quantity;
+        reorderLevel.value = selectedProduct.reorderLevel;
     }
 
 });
@@ -441,10 +464,10 @@ allSalesTable.addEventListener('click', function (event) {
 function showProductSection() {
     dashboardSection.style.display = 'none';
     salesSection.style.display = 'none';
-    productsSection.style.display  = 'block';
+    productsSection.style.display = 'block';
 
 }
-productsLink.addEventListener('click', function(event){
+productsLink.addEventListener('click', function (event) {
     event.preventDefault();
     showProductSection();
 });
