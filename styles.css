@@ -646,6 +646,40 @@ nav a:focus-visible {
 .sales-section table {
     min-width: 850px;
 }
+/* Product action buttons */
+.edit-product-btn,
+.delete-product-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* Edit button */
+.edit-product-btn {
+    background-color: #f3e8ff;
+    color: #7e22ce;
+    margin-right: 6px;
+}
+
+.edit-product-btn:hover {
+    background-color: #7e22ce;
+    color: white;
+}
+
+/* Delete button */
+.delete-product-btn {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.delete-product-btn:hover {
+    background-color: #dc2626;
+    color: white;
+}
 
 /* TABLET */
 

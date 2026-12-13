@@ -23,7 +23,7 @@ const productCategory = document.getElementById('productCategory');
 const buyingPrice = document.getElementById('buyingPrice');
 const sellingPrice = document.getElementById('sellingPrice');
 
-const productQuantity  = document.getElementById('productQuantity');
+const productQuantity = document.getElementById('productQuantity');
 
 const reorderLevel = document.getElementById('reorderLevel');
 
@@ -43,53 +43,60 @@ const productsSection = document.getElementById('productsSection');
 
 const dashboardLink = document.getElementById('dashboardLink');
 
+const productsLink = document.getElementById('productsLink');
+
+let editingProductId = null;
 // Open and close the sidebar
-menuToggle.addEventListener('click', function() {
+menuToggle.addEventListener('click', function () {
     sidebar.classList.toggle('active');
 });
 
-closeMenu.addEventListener('click', function() {
+closeMenu.addEventListener('click', function () {
     sidebar.classList.remove('active');
 });
 
-const products  = [
-     {  
-        id : 1,
+const defaultProducts = [
+    {
+        id: 1,
         name: "premium shirts",
-        buyingPrice : 800,
-        sellingPrice : 1500,
-        quantity : 5,
-        reorderLevel : 5,
-},
- {  
-        id : 2,
+        buyingPrice: 800,
+        sellingPrice: 1500,
+        quantity: 5,
+        reorderLevel: 5,
+    },
+    {
+        id: 2,
         name: "Classic Jeans",
-        buyingPrice : 1200,
-        sellingPrice : 2000,
-        quantity : 15,
-        reorderLevel : 5,
-},
- {  
-        id : 3,
+        buyingPrice: 1200,
+        sellingPrice: 2000,
+        quantity: 15,
+        reorderLevel: 5,
+    },
+    {
+        id: 3,
         name: "Polo T-shirt",
-        buyingPrice : 600,
-        sellingPrice : 1000,
-        quantity : 30,
-        reorderLevel : 10,
-},
-{  
-        id : 4,
+        buyingPrice: 600,
+        sellingPrice: 1000,
+        quantity: 30,
+        reorderLevel: 10,
+    },
+    {
+        id: 4,
         name: "Designer Shoes",
-        buyingPrice : 2000,
-        sellingPrice : 3000,
-        quantity : 50,
-        reorderLevel : 10,
+        buyingPrice: 2000,
+        sellingPrice: 3000,
+        quantity: 50,
+        reorderLevel: 10,
 
-        
-}
-  
-  
+
+    }
+
 ];
+let products = JSON.parse(localStorage.getItem('products'));
+if (products === null) {
+    products = defaultProducts;
+    localStorage.setItem('products', JSON.stringify(products));
+}
 const defaultSales = [
     {
         id: 1,
@@ -117,23 +124,24 @@ const defaultSales = [
 
     },
     {
-    id: 4,
-    productName: "Designer Shoes",
-    quantity: 2,
-    sellingPrice: 3000,
-    buyingPrice: 2000,
-    date: "2026-12-03"
-}
+        id: 4,
+        productName: "Designer Shoes",
+        quantity: 2,
+        sellingPrice: 3000,
+        buyingPrice: 2000,
+        date: "2026-12-03"
+    }
 ];
 
 let sales = JSON.parse(localStorage.getItem('sales'));
 
 if (sales === null) {
     sales = defaultSales;
+    localStorage.setItem('sales', JSON.stringify(sales));
 }
 // making the productForm work 
 
-productForm.addEventListener('submit', function(event) {
+productForm.addEventListener('submit', function (event) {
     event.preventDefault();
     const name = productName.value.trim();
     const category = productCategory.value.trim();
@@ -145,17 +153,17 @@ productForm.addEventListener('submit', function(event) {
     const reorder = Number(reorderLevel.value);
 
     if (
-    !name ||
-    !category ||
-    buying <= 0 ||
-    selling <= 0 ||
-    quantity <= 0 ||
-    reorder < 0
-    ){
+        !name ||
+        !category ||
+        buying <= 0 ||
+        selling <= 0 ||
+        quantity <= 0 ||
+        reorder < 0
+    ) {
         alert('Please enter valid product information.');
         return;
     }
-    const newProduct  = {
+    const newProduct = {
         id: Date.now(),
         name: name,
         category: category,
@@ -167,6 +175,8 @@ productForm.addEventListener('submit', function(event) {
 
     products.push(newProduct);
 
+    localStorage.setItem('products', JSON.stringify(products));
+
     displayProducts();
 
     console.log(products);
@@ -174,11 +184,11 @@ productForm.addEventListener('submit', function(event) {
 
 function displayProducts() {
     productsTableBody.innerHTML = '';
-    
-    products.forEach(function(product) {
 
-   
-    productsTableBody.innerHTML += `
+    products.forEach(function (product) {
+
+
+        productsTableBody.innerHTML += `
     <tr>
         <td>${product.name}</td>
         <td>${product.category}</td>
@@ -187,56 +197,93 @@ function displayProducts() {
         <td>${product.quantity}</td>
         <td>${product.reorderLevel}</td>
         <td>
-            <button>Edit</button>
-            <button>Delete</button>
+            <button class="edit-product-btn" data-id="${product.id}">Edit</button>
+
+<button class="delete-product-btn" data-id="${product.id}">Delete</button>
         </td>
     </tr>
 `;
 
- });
+    });
 }
-displayProducts();
-updateDashboard();
+
+
+productsTableBody.addEventListener('click', function (event) {
+
+    if (event.target.classList.contains('delete-product-btn')) {
+
+        const productId = Number(event.target.dataset.id);
+
+        products = products.filter(function (product) {
+            return product.id !== productId;
+        });
+
+        localStorage.setItem('products', JSON.stringify(products));
+
+        displayProducts();
+        updateDashboard();
+
+    } else if (event.target.classList.contains('edit-product-btn')) {
+
+        const productId = Number(event.target.dataset.id);
+
+        editingProductId = productId;
+
+        const selectedProduct = products.find(function (product) {
+            return product.id === productId;
+        });
+
+        productName.value = selectedProduct.name;
+productCategory.value = selectedProduct.category || '';
+
+buyingPrice.value = selectedProduct.buyingPrice;
+sellingPrice.value = selectedProduct.sellingPrice;
+
+productQuantity.value = selectedProduct.quantity;
+reorderLevel.value = selectedProduct.reorderLevel;
+    }
+
+});
 
 function updateSalesAnalytics() {
 
-const dailySales = sales.reduce(function(accumulator, sale){
-    const existingDate = accumulator.find(function(item){
-        return item.date === sale.date;
+    const dailySales = sales.reduce(function (accumulator, sale) {
+        const existingDate = accumulator.find(function (item) {
+            return item.date === sale.date;
+        });
+        if (existingDate) {
+            existingDate.revenue += sale.sellingPrice * sale.quantity;
+        } else {
+            accumulator.push({
+                date: sale.date,
+                revenue: sale.sellingPrice * sale.quantity
+            });
+        }
+        return accumulator;
+    }, []);
+
+    const salesDates = dailySales.map(function (item) {
+        return item.date;
     });
-    if(existingDate) {
-        existingDate.revenue += sale.sellingPrice * sale.quantity;
-    }else {
-        accumulator.push({
-            date: sale.date,
-            revenue: sale.sellingPrice * sale.quantity
-        } );
-    }
-    return accumulator;
-}, []);
 
-const salesDates = dailySales.map(function(item) {
-    return item.date;
-});
-
-const salesRevenue = dailySales.map(function(item) {
-    return item.revenue;
-});
-saleChart.data.labels = salesDates;
-saleChart.data.datasets[0].data = salesRevenue;
-saleChart.update();
+    const salesRevenue = dailySales.map(function (item) {
+        return item.revenue;
+    });
+    saleChart.data.labels = salesDates;
+    saleChart.data.datasets[0].data = salesRevenue;
+    saleChart.update();
 
 }
 
 const salesCanvas = document.getElementById('salesChart');
 
 const saleChart = new Chart(salesCanvas, {
-   type: "line",
+    type: "line",
     data: {
-        labels:[],
+        labels: [],
 
         datasets: [{
-            
+
             label: "Sales Revenue",
             data: [],
             borderColor: "#e85785",
@@ -249,12 +296,12 @@ const saleChart = new Chart(salesCanvas, {
     options: {
         responsive: true,
         maintainAspectRatio: false,
-     scales: {
+        scales: {
             y: {
                 beginAtZero: true,
 
                 ticks: {
-                    callback: function(value) {
+                    callback: function (value) {
                         return "KSh " + value.toLocaleString();
                     }
                 }
@@ -264,7 +311,7 @@ const saleChart = new Chart(salesCanvas, {
         plugins: {
             tooltip: {
                 callbacks: {
-                    label: function(context) {
+                    label: function (context) {
                         return "Revenue: KSh " + context.parsed.y.toLocaleString();
                     }
                 }
@@ -273,38 +320,38 @@ const saleChart = new Chart(salesCanvas, {
     }
 });
 
-updateSalesAnalytics() ;
+updateSalesAnalytics();
 function updateDashboard() {
-const totalProducts = products.length;
+    const totalProducts = products.length;
 
 
-const totalStock = products.reduce(function(total, product){
-    return  total + product.quantity;
-},0);
+    const totalStock = products.reduce(function (total, product) {
+        return total + product.quantity;
+    }, 0);
 
 
-const totalStockValue = products.reduce(function(total, product) {
-    return  total +(product.buyingPrice * product.quantity)
-}, 0)
+    const totalStockValue = products.reduce(function (total, product) {
+        return total + (product.buyingPrice * product.quantity)
+    }, 0)
 
 
-const totalSales = sales.length;
+    const totalSales = sales.length;
 
 
-const totalRevenue = sales.reduce(function(total, sale){
-    return total + (sale.sellingPrice * sale.quantity);
-}, 0)
+    const totalRevenue = sales.reduce(function (total, sale) {
+        return total + (sale.sellingPrice * sale.quantity);
+    }, 0)
 
-const netProfit = sales.reduce(function(total, sale){
-    return total + ((sale.sellingPrice - sale.buyingPrice) * sale.quantity);
-}, 0)
-totalProductsDisplay.textContent = totalProducts;
+    const netProfit = sales.reduce(function (total, sale) {
+        return total + ((sale.sellingPrice - sale.buyingPrice) * sale.quantity);
+    }, 0)
+    totalProductsDisplay.textContent = totalProducts;
 
-totalSalesDisplay.textContent = totalSales;
+    totalSalesDisplay.textContent = totalSales;
 
-totalRevenueDisplay.textContent = "KSh " + totalRevenue.toLocaleString();
+    totalRevenueDisplay.textContent = "KSh " + totalRevenue.toLocaleString();
 
-netProfitDisplay.textContent = "KSh " + netProfit.toLocaleString();
+    netProfitDisplay.textContent = "KSh " + netProfit.toLocaleString();
 
 }
 updateDashboard();
@@ -312,50 +359,50 @@ updateDashboard();
 
 
 
-sales.forEach( function(sale) {
+sales.forEach(function (sale) {
     const row = document.createElement('tr');
 
     row.innerHTML = `
     <td>${sale.id}</td>
     <td>${sale.productName}</td>
     <td>${sale.date}</td>
-    <td>${(sale.sellingPrice * sale.quantity).toLocaleString() }</td>
+    <td>${(sale.sellingPrice * sale.quantity).toLocaleString()}</td>
     <td>Completed</td>
 `;
-  transactionsTable.appendChild(row);
+    transactionsTable.appendChild(row);
 });
 
 //  function show sales selection and hide all the other products 
 function showSalesSection() {
     dashboardSection.style.display = 'none';
     productsSection.style.display = 'none';
-    salesSection.style.display  = 'block';
+    salesSection.style.display = 'block';
 }
-salesLink.addEventListener('click', function(event) {
-             event.preventDefault();
-             showSalesSection();
+salesLink.addEventListener('click', function (event) {
+    event.preventDefault();
+    showSalesSection();
 
 });
-viewAllSales.addEventListener('click', function() {
+viewAllSales.addEventListener('click', function () {
     showSalesSection();
 });
 
 // function show dashboard section or activate the dasboard in the side bar 
 function showDashboardSection() {
-     salesSection.style.display = 'none';
-     productsSection.style.display = 'none';
-     dashboardSection.style.display = 'block'
+    salesSection.style.display = 'none';
+    productsSection.style.display = 'none';
+    dashboardSection.style.display = 'block'
 }
-dashboardLink.addEventListener('click', function(event){
-   event.preventDefault();
+dashboardLink.addEventListener('click', function (event) {
+    event.preventDefault();
     showDashboardSection();
 });
 
 function displayAllSales() {
     allSalesTable.innerHTML = '';
-    sales.forEach(function(sale, index){
-       const row = document.createElement('tr')
-            row.innerHTML = `
+    sales.forEach(function (sale, index) {
+        const row = document.createElement('tr')
+        row.innerHTML = `
     <td>${index + 1}</td>
     <td>${sale.productName}</td>
     <td>${sale.quantity}</td>
@@ -369,49 +416,66 @@ function displayAllSales() {
     <button class="delete-sale-btn" data-index="${index}">Delete</button>
 </td>
      `;
-     allSalesTable.appendChild(row);
-    
+        allSalesTable.appendChild(row);
+
     });
 }
 
 displayAllSales();
 
-allSalesTable.addEventListener('click', function(event) {
+allSalesTable.addEventListener('click', function (event) {
 
     if (event.target.classList.contains('delete-sale-btn')) {
         const index = Number(event.target.dataset.index);
 
         sales.splice(index, 1);
         localStorage.setItem('sales', JSON.stringify(sales));
-       
+
         displayAllSales();
         updateDashboard();
-       updateSalesAnalytics();
+        updateSalesAnalytics();
     }
 
 });
-const lowStockProducts = products.filter(function(product){
-    return product.quantity <= product.reorderLevel;
+
+function showProductSection() {
+    dashboardSection.style.display = 'none';
+    salesSection.style.display = 'none';
+    productsSection.style.display  = 'block';
+
+}
+productsLink.addEventListener('click', function(event){
+    event.preventDefault();
+    showProductSection();
 });
 
+function displayLowStockProducts() {
+    lowStockTable.innerHTML = '';
 
-lowStockProducts.forEach(function(product){
-    const row  = document.createElement('tr');
+    const lowStockProducts = products.filter(function (product) {
+        return product.quantity <= product.reorderLevel;
+    });
 
-    row.innerHTML =  `
-    <td>${product.name}</td>
-        <td>${product.quantity}</td>
-        <td>${product.reorderLevel}</td>
-       <td><span class="low-stock-status">Low Stock</span></td>
-    `;
-    lowStockTable.appendChild(row);
-    
-});
+    lowStockProducts.forEach(function (product) {
+        const row = document.createElement('tr');
 
-const bestSellingProducts = sales.reduce(function(accumulator, sale) {
+        row.innerHTML = `
+            <td>${product.name}</td>
+            <td>${product.quantity}</td>
+            <td>${product.reorderLevel}</td>
+            <td><span class="low-stock-status">Low Stock</span></td>
+        `;
+
+        lowStockTable.appendChild(row);
+    });
+}
+
+displayLowStockProducts();
+
+const bestSellingProducts = sales.reduce(function (accumulator, sale) {
 
     // Check whether the product already exists
-    const existingProduct = accumulator.find(function(product) {
+    const existingProduct = accumulator.find(function (product) {
         return product.productName === sale.productName;
     });
 
@@ -437,11 +501,11 @@ const bestSellingProducts = sales.reduce(function(accumulator, sale) {
 }, []);
 
 // Arrange products from highest to lowest quantity sold
-bestSellingProducts.sort(function(a, b) {
+bestSellingProducts.sort(function (a, b) {
     return b.quantitySold - a.quantitySold;
 });
 
-bestSellingProducts.forEach(function(product) {
+bestSellingProducts.forEach(function (product) {
 
     const row = document.createElement('tr');
 
